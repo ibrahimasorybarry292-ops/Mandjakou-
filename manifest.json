@@ -1,0 +1,62 @@
+{
+  "name": "Budget Famille BARRY",
+  "short_name": "BARRY Budget",
+  "description": "Gestion des dépenses et épargnes familiales - Famille BARRY",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff8f0",
+  "theme_color": "#8b1a1a",
+  "orientation": "portrait-primary",
+  "lang": "fr",
+  "categories": [
+    "finance",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "icon-144.png",
+      "sizes": "144x144",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Ajouter dépense",
+      "url": "./index.html#depense",
+      "description": "Saisir une nouvelle dépense"
+    },
+    {
+      "name": "Épargne",
+      "url": "./index.html#epargne",
+      "description": "Gérer les épargnes"
+    }
+  ],
+  "prefer_related_applications": false
+}

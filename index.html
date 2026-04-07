@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-title" content="BARRY Budget"/>
+<meta name="theme-color" content="#8b1a1a"/>
+<title>Budget Famille BARRY</title>
+<link rel="manifest" href="./manifest.json"/>
+<link rel="apple-touch-icon" href="./icon-192.png"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --P:#8b1a1a;--P2:#b22222;--S:#1a6b3c;--A:#c9a84c;
+  --V:#5a1a8b;--B:#0d4f8b;--BG:#fff8f0;--C:#fff;
+  --T:#2c1810;--GR:#777;--BR:#f0e0d0;
+}
+body{font-family:Georgia,serif;background:var(--BG);min-height:100vh;color:var(--T);}
+body.ar{font-family:'Segoe UI',Tahoma,Arial,sans-serif;}
+
+/* THEMES */
+body.th-bleu{--P:#0d4f8b;--P2:#1a6db3;--S:#1a6b3c;--BG:#f0f4ff;--BR:#d0ddf0;}
+body.th-vert{--P:#1a6b3c;--P2:#27ae60;--S:#0d4f8b;--BG:#f0fff4;--BR:#c0e8d0;}
+body.th-violet{--P:#5a1a8b;--P2:#8e44ad;--S:#1a6b3c;--BG:#f8f0ff;--BR:#e0d0f0;}
+body.th-sombre{--P:#1a1a2e;--P2:#16213e;--S:#0f3460;--A:#e94560;--BG:#0f0f1a;--C:#1e1e2e;--T:#e0e0ff;--GR:#aaa;--BR:#2a2a4a;}
+
+/* HEADER */
+.hdr{background:linear-gradient(135deg,var(--P),var(--P2));color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 3px 12px rgba(0,0,0,.3);}
+.hdr-top{padding:10px 12px 7px;display:flex;align-items:center;gap:8px;}
+.hdr-opts{display:flex;gap:6px;margin-left:auto;}
+.ico-btn{background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:8px;padding:6px 9px;font-size:14px;cursor:pointer;font-family:inherit;}
+.hdr-title{flex:1;}
+.hdr-title h1{font-size:15px;font-weight:bold;}
+.hdr-title p{font-size:10px;opacity:.8;}
+.month-nav{display:flex;align-items:center;justify-content:space-between;padding:5px 12px 8px;background:rgba(0,0,0,.15);}
+.mnav-btn{background:rgba(255,255,255,.2);border:none;color:#fff;border-radius:7px;padding:5px 11px;font-size:13px;cursor:pointer;font-family:inherit;}
+.month-label{font-size:13px;font-weight:bold;}
+.hdr-stats{display:flex;background:rgba(0,0,0,.2);border-top:1px solid rgba(255,255,255,.08);}
+.sb{flex:1;padding:7px 3px;text-align:center;border-right:1px solid rgba(255,255,255,.07);}
+.sb:last-child{border-right:none;}
+.sv{font-size:11px;font-weight:bold;white-space:nowrap;}
+.sv.r{color:#ff8080;}.sv.g{color:#7fffb0;}.sv.o{color:#ffd96a;}.sv.v{color:#d8a0ff;}.sv.b{color:#80c0ff;}
+.sl{font-size:7px;opacity:.7;margin-top:1px;text-transform:uppercase;letter-spacing:.3px;}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;display:flex;align-items:flex-end;}
+.modal{background:var(--C);border-radius:20px 20px 0 0;padding:20px;width:100%;max-height:85vh;overflow-y:auto;}
+.modal-title{font-size:15px;font-weight:bold;color:var(--P);margin-bottom:14px;text-align:center;}
+.modal-close{position:absolute;top:16px;right:16px;background:none;border:none;font-size:20px;cursor:pointer;color:var(--GR);}
+
+/* THEME GRID */
+.theme-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
+.th-opt{border:2px solid #eee;border-radius:10px;padding:10px 6px;text-align:center;cursor:pointer;font-size:11px;font-family:inherit;}
+.th-opt.sel{border-color:var(--P);}
+.th-dot{width:28px;height:28px;border-radius:50%;margin:0 auto 5px;}
+
+/* LANG GRID */
+.lang-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.lang-btn{border:2px solid #eee;border-radius:10px;padding:12px 6px;text-align:center;cursor:pointer;font-size:12px;font-family:inherit;background:var(--C);color:var(--T);}
+.lang-btn.sel{border-color:var(--P);background:linear-gradient(135deg,var(--P),var(--P2));color:#fff;}
+
+/* PAGE */
+.page{padding:10px 10px 90px;}
+.card{background:var(--C);border-radius:13px;margin-bottom:11px;padding:13px;box-shadow:0 2px 8px rgba(0,0,0,.07);}
+.ct{font-size:12px;font-weight:bold;border-left:4px solid var(--P);padding-left:8px;margin-bottom:11px;color:var(--P);display:flex;align-items:center;justify-content:space-between;}
+.ct.s{border-color:var(--S);color:var(--S);}
+.ct.v{border-color:var(--V);color:var(--V);}
+.ct.b{border-color:var(--B);color:var(--B);}
+.ct.a{border-color:var(--A);color:#b8860b;}
+body.ar .ct{border-left:none;border-right:4px solid var(--P);padding-left:0;padding-right:8px;}
+
+/* FILTER BAR */
+.fbar{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;padding-bottom:2px;}
+.fbar::-webkit-scrollbar{display:none;}
+.ftag{border:1.5px solid #ddd;border-radius:20px;padding:5px 12px;font-size:11px;cursor:pointer;white-space:nowrap;background:var(--C);color:var(--GR);font-family:inherit;}
+.ftag.on{border-color:var(--P);background:var(--P);color:#fff;}
+.ftag.on.s{background:var(--S);border-color:var(--S);}
+.ftag.on.v{background:var(--V);border-color:var(--V);}
+.ftag.on.b{background:var(--B);border-color:var(--B);}
+
+/* SORT BAR */
+.sort-bar{display:flex;gap:5px;margin-bottom:10px;align-items:center;}
+.sort-lbl{font-size:10px;color:var(--GR);white-space:nowrap;}
+.sort-btn{border:1.5px solid #ddd;border-radius:8px;padding:4px 9px;font-size:10px;cursor:pointer;background:var(--C);color:var(--GR);font-family:inherit;}
+.sort-btn.on{border-color:var(--B);background:var(--B);color:#fff;}
+
+/* INPUTS */
+.lbl{font-size:10px;color:var(--GR);display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.3px;}
+input,select{width:100%;padding:10px 11px;border:1.5px solid var(--BR);border-radius:9px;font-size:13px;font-family:inherit;margin-bottom:8px;outline:none;background:var(--C);color:var(--T);-webkit-appearance:none;}
+input:focus,select:focus{border-color:var(--P);}
+.seg{display:grid;gap:0;margin-bottom:8px;border-radius:9px;overflow:hidden;border:1.5px solid var(--BR);}
+.seg-2{grid-template-columns:1fr 1fr;}
+.seg-3{grid-template-columns:1fr 1fr 1fr;}
+.seg-4{grid-template-columns:1fr 1fr 1fr 1fr;}
+.seg button{border:none;border-right:1px solid var(--BR);padding:10px 4px;font-size:11px;font-family:inherit;cursor:pointer;background:var(--C);color:var(--GR);}
+.seg button:last-child{border-right:none;}
+.seg button.on{background:var(--P);color:#fff;font-weight:bold;}
+.seg button.on.s{background:var(--S);}
+.seg button.on.v{background:var(--V);}
+.seg button.on.b{background:var(--B);}
+
+/* BTNS */
+.btn{display:block;width:100%;padding:11px;border:none;border-radius:10px;font-size:13px;font-weight:bold;font-family:inherit;cursor:pointer;margin-bottom:7px;transition:opacity .15s;}
+.btn:active{opacity:.8;}
+.btn.p{background:linear-gradient(135deg,var(--P),var(--P2));color:#fff;}
+.btn.s{background:linear-gradient(135deg,var(--S),#27ae60);color:#fff;}
+.btn.a{background:linear-gradient(135deg,#b8860b,var(--A));color:#fff;}
+.btn.v{background:linear-gradient(135deg,var(--V),#8e44ad);color:#fff;}
+.btn.b{background:linear-gradient(135deg,var(--B),#2980b9);color:#fff;}
+.btn.gr{background:#888;color:#fff;}
+.btn.dk{background:linear-gradient(135deg,#2c3e50,#1a252f);color:#fff;font-size:14px;padding:13px;}
+.btn.sm{font-size:11px;padding:8px;}
+.btn.danger{background:#c0392b;color:#fff;}
+.bx{display:inline-block;border:none;border-radius:6px;padding:4px 8px;font-size:10px;cursor:pointer;color:#fff;font-family:inherit;margin:2px;}
+
+/* ITEMS */
+.item{border-radius:11px;padding:11px 12px;margin-bottom:8px;box-shadow:0 1px 5px rgba(0,0,0,.05);position:relative;}
+.item.dep{border-left:4px solid var(--P);background:var(--C);}
+.item.ep{border-left:4px solid var(--V);background:#faf5ff;}
+.item.prevu{opacity:.82;border-style:dashed;}
+.item.execute{border-left-color:var(--S);}
+.item.famille{border-left-color:var(--B);}
+.item.personnel{border-left-color:var(--A);}
+.item.execute.famille{border-left-color:var(--S);}
+.item.execute.personnel{border-left-color:var(--S);}
+body.ar .item{border-left:none;border-right:4px solid var(--P);}
+.ih{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px;}
+.in{font-size:14px;font-weight:bold;flex:1;padding-right:8px;}
+.im{font-size:14px;font-weight:bold;white-space:nowrap;}
+.im.r{color:var(--P);}.im.v{color:var(--V);}.im.s{color:var(--S);}
+.imeta{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:6px;}
+.idt{font-size:9px;color:var(--GR);}
+.badge{font-size:9px;font-weight:bold;padding:2px 7px;border-radius:12px;white-space:nowrap;}
+.badge.r{background:#ffeedd;color:var(--P);}
+.badge.v{background:#ede0ff;color:var(--V);}
+.badge.s{background:#e0f8ec;color:var(--S);}
+.badge.b{background:#e0eeff;color:var(--B);}
+.badge.a{background:#fff8e0;color:#b8860b;}
+.badge.prevu{background:#fff3cd;color:#856404;}
+.badge.execute{background:#d4edda;color:#155724;}
+.iact{display:flex;gap:4px;flex-wrap:wrap;}
+
+/* PAY BUTTON */
+.pay-btn{background:linear-gradient(135deg,var(--S),#27ae60);color:#fff;border:none;border-radius:7px;padding:5px 10px;font-size:10px;font-weight:bold;cursor:pointer;font-family:inherit;}
+
+/* PROGRESS */
+.pb{height:8px;background:rgba(0,0,0,.08);border-radius:8px;overflow:hidden;}
+.pf{height:100%;border-radius:8px;transition:width .4s;}
+.pf.p-f{background:linear-gradient(90deg,var(--P),var(--P2));}
+.pf.s-f{background:linear-gradient(90deg,var(--S),#2ecc71);}
+.pf.v-f{background:linear-gradient(90deg,var(--V),#9b59b6);}
+.pf.a-f{background:linear-gradient(90deg,#b8860b,var(--A));}
+.pf.b-f{background:linear-gradient(90deg,var(--B),#2980b9);}
+.pf.danger{background:linear-gradient(90deg,#e67e22,#e74c3c);}
+.pf.critical{background:linear-gradient(90deg,#c0392b,#8b1a1a);}
+
+/* SUMMARY */
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;}
+.sb2{border-radius:11px;padding:11px;text-align:center;}
+.sb2.p{background:linear-gradient(135deg,#ffeedd,#ffe0cc);border:1px solid #f0c0a0;}
+.sb2.s{background:linear-gradient(135deg,#e8f8ef,#d0f0e0);border:1px solid #a0d8b0;}
+.sb2.a{background:linear-gradient(135deg,#fffbe8,#fff3cc);border:1px solid #f0d080;}
+.sb2.v{background:linear-gradient(135deg,#f5eeff,#ede0ff);border:1px solid #c0a0e0;}
+.sb2.b{background:linear-gradient(135deg,#e8f0ff,#d0e4ff);border:1px solid #a0b8f0;}
+.sv2{font-size:15px;font-weight:bold;margin-bottom:2px;}
+.sl2{font-size:9px;color:var(--GR);text-transform:uppercase;letter-spacing:.3px;}
+
+/* TABLE */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+table{width:100%;border-collapse:collapse;font-size:11px;min-width:380px;}
+th{background:var(--P);color:#fff;padding:7px 6px;text-align:left;white-space:nowrap;}
+th.v{background:var(--V);}th.s{background:var(--S);}th.b{background:var(--B);}
+td{padding:6px;border-bottom:1px solid var(--BR);}
+tr:nth-child(even) td{background:rgba(0,0,0,.02);}
+
+/* RAPPORT SECTION */
+.rpt-block{border-radius:11px;padding:11px;margin-bottom:9px;border:1px solid var(--BR);background:var(--C);}
+.rpt-title{font-size:11px;font-weight:bold;color:var(--P);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.rpt-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--BR);font-size:12px;}
+.rpt-row:last-child{border-bottom:none;}
+
+/* CATEGORY GRID */
+.cat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-bottom:8px;}
+.cat-opt{border:2px solid var(--BR);border-radius:9px;padding:8px 6px;text-align:center;cursor:pointer;background:var(--C);font-family:inherit;font-size:11px;}
+.cat-opt.on{border-color:var(--V);background:#f5eeff;}
+.cat-ico{font-size:20px;display:block;margin-bottom:2px;}
+
+/* NAVBAR */
+.navbar{position:fixed;bottom:0;left:0;right:0;background:var(--C);border-top:2px solid var(--BR);display:flex;justify-content:space-around;padding:5px 0 9px;z-index:30;}
+.nb{background:none;border:none;display:flex;flex-direction:column;align-items:center;font-size:8px;font-family:inherit;cursor:pointer;padding:3px 5px;color:#bbb;}
+.nb.on{color:var(--P);font-weight:bold;}
+.nb .ico{font-size:18px;}
+
+/* TOAST */
+.toast{position:fixed;top:76px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:8px 18px;border-radius:26px;font-size:12px;z-index:200;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.3);animation:ti .2s;}
+@keyframes ti{from{opacity:0;top:62px}to{opacity:1;top:76px}}
+
+/* MISC */
+.empty{text-align:center;padding:24px;color:#ccc;}
+.empty .ei{font-size:40px;margin-bottom:8px;}
+.divider{height:1px;background:var(--BR);margin:10px 0;}
+.qs{text-align:center;padding:24px 14px 14px;}
+.qs .qi{font-size:60px;margin-bottom:10px;}
+.qs h2{font-size:18px;color:var(--P);margin-bottom:6px;}
+.qs p{font-size:12px;color:var(--GR);line-height:1.6;margin-bottom:14px;}
+.br-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--BR);}
+.install-bar{background:#fff8e0;border-left:4px solid var(--A);padding:9px 11px;margin-bottom:10px;border-radius:9px;font-size:12px;}
+.install-bar button{background:var(--A);color:#fff;border:none;border-radius:7px;padding:7px;font-size:12px;font-weight:bold;cursor:pointer;margin-top:6px;width:100%;font-family:inherit;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+// ================================================================
+//  TRADUCTIONS
+// ================================================================
+const LANGS={
+  fr:{
+    appName:"Famille BARRY",appSub:"Budget familial mensuel",
+    revenu:"Revenu",depenses:"Dépenses",epargne:"Épargne",reste:"Reste",
+    accueil:"Accueil",depensePage:"Dépenses",epargnePage:"Épargne",
+    tableau:"Tableau",rapports:"Rapports",comparer:"Comparer",
+    parametres:"Paramètres",
+    prev:"Prévues",exec:"Exécutées",toutes:"Toutes",
+    famille:"Famille",personnel:"Personnel",
+    prevu:"Prévu",execute:"Exécuté",payer:"✅ Payer",
+    ajouter:"Ajouter",modifier:"Modifier",supprimer:"Supprimer",
+    annuler:"Annuler",enregistrer:"Enregistrer",
+    nomDep:"Nom de la dépense",montant:"Montant (GNF)",
+    type:"Type",statut:"Statut",
+    nomEp:"Désignation (facultatif)",categorie:"Catégorie",
+    source:"Source du revenu",
+    trier:"Trier :",recents:"Récents",anciens:"Anciens",
+    plusGrand:"+ Grand",plusPetit:"+ Petit",
+    totalPrevu:"Total prévu",totalExec:"Total exécuté",
+    soldeDisp:"Solde disponible",soldeFinal:"Solde net final",
+    rapport:"Rapport mensuel",
+    depFamille:"Dép. Famille",depPers:"Dép. Personnelles",
+    cumul:"Cumul",mois:"Mois",annee:"Année",
+    sauverQuitter:"💾 Enregistrer & Quitter",fermer:"❌ Fermer",
+    retour:"↩️ Retour",exportExcel:"📥 Exporter Excel",
+    theme:"Thème",langue:"Langue",
+    themeRouge:"Bordeaux",themeBleu:"Océan",themeVert:"Forêt",themeViolet:"Royal",themeSombre:"Sombre",
+    noData:"Aucune donnée pour ce mois.",
+    confirmerPayer:"Marquer comme payé ?",confirmerSup:"Supprimer ?",confirmerEffacer:"Effacer tout ce mois ?",
+    saved:"✅ Données sauvegardées !",added:"✅ Ajouté !",modified:"✅ Modifié !",deleted:"🗑️ Supprimé.",paid:"✅ Payé !",
+    invalidMontant:"⚠️ Montant invalide.",invalidNom:"⚠️ Donne un nom.",invalidRevenu:"⚠️ Revenu invalide.",
+    executeAll:"Exécuter toutes",
+    prevuTotal:"Total Prévu",execTotal:"Total Exécuté",diff:"Écart",
+    bilan:"Bilan session",
+    catUrgence:"Fond d'urgence",catMaladie:"Maladie/Santé",catImprev:"Imprévus",
+    catScol:"Scolarité",catLog:"Logement",catVoyage:"Voyage",catRet:"Retraite",
+    catFete:"Fêtes",catMar:"Mariage",catAutre:"Autre",
+  },
+  en:{
+    appName:"BARRY Family",appSub:"Monthly family budget",
+    revenu:"Income",depenses:"Expenses",epargne:"Savings",reste:"Balance",
+    accueil:"Home",depensePage:"Expenses",epargnePage:"Savings",
+    tableau:"Table",rapports:"Reports",comparer:"Compare",
+    parametres:"Settings",
+    prev:"Planned",exec:"Paid",toutes:"All",
+    famille:"Family",personnel:"Personal",
+    prevu:"Planned",execute:"Paid",payer:"✅ Pay",
+    ajouter:"Add",modifier:"Edit",supprimer:"Delete",
+    annuler:"Cancel",enregistrer:"Save",
+    nomDep:"Expense name",montant:"Amount (GNF)",
+    type:"Type",statut:"Status",
+    nomEp:"Label (optional)",categorie:"Category",
+    source:"Income source",
+    trier:"Sort:",recents:"Newest",anciens:"Oldest",
+    plusGrand:"Highest",plusPetit:"Lowest",
+    totalPrevu:"Total planned",totalExec:"Total paid",
+    soldeDisp:"Available balance",soldeFinal:"Net balance",
+    rapport:"Monthly report",
+    depFamille:"Family exp.",depPers:"Personal exp.",
+    cumul:"Total",mois:"Month",annee:"Year",
+    sauverQuitter:"💾 Save & Exit",fermer:"❌ Close",
+    retour:"↩️ Back",exportExcel:"📥 Export Excel",
+    theme:"Theme",langue:"Language",
+    themeRouge:"Bordeaux",themeBleu:"Ocean",themeVert:"Forest",themeViolet:"Royal",themeSombre:"Dark",
+    noData:"No data for this month.",
+    confirmerPayer:"Mark as paid?",confirmerSup:"Delete?",confirmerEffacer:"Clear all this month?",
+    saved:"✅ Data saved!",added:"✅ Added!",modified:"✅ Modified!",deleted:"🗑️ Deleted.",paid:"✅ Paid!",
+    invalidMontant:"⚠️ Invalid amount.",invalidNom:"⚠️ Enter a name.",invalidRevenu:"⚠️ Invalid income.",
+    executeAll:"Pay all",
+    prevuTotal:"Planned Total",execTotal:"Paid Total",diff:"Difference",
+    bilan:"Session summary",
+    catUrgence:"Emergency fund",catMaladie:"Health",catImprev:"Unexpected",
+    catScol:"Education",catLog:"Housing",catVoyage:"Travel",catRet:"Retirement",
+    catFete:"Celebrations",catMar:"Wedding",catAutre:"Other",
+  },
+  ar:{
+    appName:"عائلة باري",appSub:"الميزانية الشهرية للعائلة",
+    revenu:"الدخل",depenses:"المصاريف",epargne:"الادخار",reste:"الرصيد",
+    accueil:"الرئيسية",depensePage:"المصاريف",epargnePage:"الادخار",
+    tableau:"الجدول",rapports:"التقارير",comparer:"مقارنة",
+    parametres:"الإعدادات",
+    prev:"مخططة",exec:"مدفوعة",toutes:"الكل",
+    famille:"العائلة",personnel:"شخصي",
+    prevu:"مخطط",execute:"مدفوع",payer:"✅ دفع",
+    ajouter:"إضافة",modifier:"تعديل",supprimer:"حذف",
+    annuler:"إلغاء",enregistrer:"حفظ",
+    nomDep:"اسم المصروف",montant:"المبلغ (GNF)",
+    type:"النوع",statut:"الحالة",
+    nomEp:"التسمية (اختياري)",categorie:"الفئة",
+    source:"مصدر الدخل",
+    trier:"ترتيب:",recents:"الأحدث",anciens:"الأقدم",
+    plusGrand:"الأكبر",plusPetit:"الأصغر",
+    totalPrevu:"إجمالي المخطط",totalExec:"إجمالي المدفوع",
+    soldeDisp:"الرصيد المتاح",soldeFinal:"الرصيد الصافي",
+    rapport:"التقرير الشهري",
+    depFamille:"مصاريف العائلة",depPers:"المصاريف الشخصية",
+    cumul:"المجموع",mois:"الشهر",annee:"السنة",
+    sauverQuitter:"💾 حفظ والخروج",fermer:"❌ إغلاق",
+    retour:"↩️ رجوع",exportExcel:"📥 تصدير Excel",
+    theme:"المظهر",langue:"اللغة",
+    themeRouge:"بوردو",themeBleu:"محيطي",themeVert:"غابة",themeViolet:"ملكي",themeSombre:"داكن",
+    noData:"لا توجد بيانات لهذا الشهر.",
+    confirmerPayer:"تحديد كمدفوع؟",confirmerSup:"حذف؟",confirmerEffacer:"مسح كل هذا الشهر؟",
+    saved:"✅ تم الحفظ!",added:"✅ تمت الإضافة!",modified:"✅ تم التعديل!",deleted:"🗑️ تم الحذف.",paid:"✅ تم الدفع!",
+    invalidMontant:"⚠️ مبلغ غير صالح.",invalidNom:"⚠️ أدخل اسماً.",invalidRevenu:"⚠️ دخل غير صالح.",
+    executeAll:"دفع الكل",
+    prevuTotal:"إجمالي المخطط",execTotal:"إجمالي المدفوع",diff:"الفرق",
+    bilan:"ملخص الجلسة",
+    catUrgence:"صندوق الطوارئ",catMaladie:"الصحة",catImprev:"الطوارئ",
+    catScol:"التعليم",catLog:"السكن",catVoyage:"السفر",catRet:"التقاعد",
+    catFete:"الأعياد",catMar:"الزواج",catAutre:"أخرى",
+  }
+};
+
+const MOIS_FR=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+const MOIS_EN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const MOIS_AR=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+function moisName(m){const l=S.lang;return l==="ar"?MOIS_AR[m]:l==="en"?MOIS_EN[m]:MOIS_FR[m];}
+
+const CAT_EP=[
+  {id:"urgence",ico:"🚨",nomKey:"catUrgence"},
+  {id:"maladie",ico:"🏥",nomKey:"catMaladie"},
+  {id:"imprev", ico:"⚡",nomKey:"catImprev"},
+  {id:"scolarite",ico:"🎓",nomKey:"catScol"},
+  {id:"logement",ico:"🏠",nomKey:"catLog"},
+  {id:"voyage",ico:"✈️",nomKey:"catVoyage"},
+  {id:"retraite",ico:"👴",nomKey:"catRet"},
+  {id:"fete",ico:"🌙",nomKey:"catFete"},
+  {id:"mariage",ico:"💍",nomKey:"catMar"},
+  {id:"autre",ico:"💼",nomKey:"catAutre"},
+];
+const CAT_COLORS=["p-f","v-f","a-f","b-f","s-f","a-f","v-f","p-f","s-f","b-f"];
+const THEMES=["","th-bleu","th-vert","th-violet","th-sombre"];
+const THEME_NAMES=["themeRouge","themeBleu","themeVert","themeViolet","themeSombre"];
+const THEME_COLORS=["#8b1a1a","#0d4f8b","#1a6b3c","#5a1a8b","#1a1a2e"];
+
+// ================================================================
+//  ÉTAT
+// ================================================================
+function moisKey(a,m){return `${a}-${String(m+1).padStart(2,"0")}`;}
+function moisVide(){return{revenu:0,revenuLabel:"",depenses:[],epargnes:[]};}
+const now0=new Date();
+let S={
+  annee:now0.getFullYear(),mois:now0.getMonth(),
+  historique:{},
+  etape:"accueil",
+  lang:"fr",theme:0,
+  // filters
+  depFiltre:"toutes",depType:"tous",depSort:"recents",
+  epFiltre:"toutes",
+  // forms
+  formDep:{nom:"",montant:"",type:"famille",statut:"prevu"},
+  editDepId:null,
+  formEp:{categorie:"urgence",nom:"",montant:"",statut:"prevu"},
+  editEpId:null,
+  // modal
+  modal:null,
+  deferredPrompt:null,canInstall:false,pwaInstalled:false,installDismissed:false,installGuideDismissed:false,
+};
+
+function L(k){return(LANGS[S.lang]||LANGS.fr)[k]||k;}
+function getCat(id){return CAT_EP.find(c=>c.id===id)||{ico:"💼",nomKey:"catAutre"};}
+
+// ================================================================
+//  PERSISTANCE
+// ================================================================
+function load(){
+  try{
+    const d=JSON.parse(localStorage.getItem("barry_v5")||"{}");
+    if(d.historique)Object.assign(S,d);
+    applyTheme();applyLang();
+  }catch(e){}
+}
+function save(){
+  try{localStorage.setItem("barry_v5",JSON.stringify({
+    annee:S.annee,mois:S.mois,historique:S.historique,
+    lang:S.lang,theme:S.theme,
+  }));}catch(e){}
+}
+function applyTheme(){
+  document.body.className=THEMES[S.theme]||"";
+  if(S.lang==="ar")document.body.classList.add("ar");
+}
+function applyLang(){
+  document.documentElement.lang=S.lang;
+  document.documentElement.dir=S.lang==="ar"?"rtl":"ltr";
+}
+
+// ================================================================
+//  CALCULS
+// ================================================================
+function curMois(){const k=moisKey(S.annee,S.mois);if(!S.historique[k])S.historique[k]=moisVide();return S.historique[k];}
+function getMois(a,m){const k=moisKey(a,m);if(!S.historique[k])S.historique[k]=moisVide();return S.historique[k];}
+
+function totalDep(m,statut="tous",type="tous"){
+  return m.depenses
+    .filter(d=>(statut==="tous"||d.statut===statut)&&(type==="tous"||d.type===type))
+    .reduce((s,d)=>s+d.montant,0);
+}
+function totalEp(m,statut="tous"){
+  return m.epargnes.filter(e=>statut==="tous"||e.statut===statut).reduce((s,e)=>s+e.montant,0);
+}
+function soldeDisp(m){return m.revenu-totalDep(m,"execute")-totalEp(m,"execute");}
+function soldeNet(m){return m.revenu-totalDep(m)-totalEp(m);}
+function pct(v,r){return r>0?((v/r)*100).toFixed(1):"0";}
+function fmt(n){return Number(n||0).toLocaleString("fr-FR");}
+function nowDt(){const d=new Date();return{date:d.toLocaleDateString("fr-FR"),heure:d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})};}
+function uid(){return Date.now()+""+Math.random().toString(36).slice(2,5);}
+
+function sortDeps(deps){
+  const s=S.depSort;
+  return[...deps].sort((a,b)=>{
+    if(s==="recents") return b.ts-a.ts;
+    if(s==="anciens") return a.ts-b.ts;
+    if(s==="plusGrand") return b.montant-a.montant;
+    if(s==="plusPetit") return a.montant-b.montant;
+    return 0;
+  });
+}
+function filterDeps(deps){
+  return deps.filter(d=>{
+    const okStatut=S.depFiltre==="toutes"||(S.depFiltre==="prev"&&d.statut==="prevu")||(S.depFiltre==="exec"&&d.statut==="execute");
+    const okType=S.depType==="tous"||(S.depType==="famille"&&d.type==="famille")||(S.depType==="personnel"&&d.type==="personnel");
+    return okStatut&&okType;
+  });
+}
+
+// ================================================================
+//  RENDU PRINCIPAL
+// ================================================================
+function buildInstallBar(){
+  // Toujours afficher l'option d'installation, même si le prompt auto ne s'est pas déclenché
+  if(S.etape==="quitter") return "";
+  if(S.installDismissed) return "";
+  if(S.canInstall){
+    return `<div class="install-bar">
+      📲 <strong>Installer l'application</strong> sur ton téléphone !
+      <div style="display:flex;gap:7px;margin-top:7px">
+        <button onclick="installApp()" style="flex:2">⬇️ Installer maintenant</button>
+        <button onclick="dismissInstall()" style="flex:1;background:#888">✕</button>
+      </div>
+    </div>`;
+  }
+  // Si déjà installé ou prompt non disponible, montrer guide manuel
+  if(!S.pwaInstalled && !S.canInstall && !S.installGuideDismissed){
+    return `<div class="install-bar" style="border-color:#5a1a8b;background:linear-gradient(135deg,#f5eeff,#ede0ff)">
+      📱 <strong>Installer sur téléphone</strong> — Ouvrir via Chrome puis ⋮ → "Installer l'application"
+      <div style="display:flex;gap:7px;margin-top:7px">
+        <a href="./installer.html" style="flex:2;background:linear-gradient(135deg,#5a1a8b,#8e44ad);color:#fff;border:none;border-radius:7px;padding:8px;font-size:12px;font-weight:bold;cursor:pointer;font-family:inherit;display:block;text-align:center;text-decoration:none">📖 Guide installation</a>
+        <button onclick="dismissGuide()" style="flex:1;background:#888;color:#fff;border:none;border-radius:7px;padding:8px;font-size:12px;cursor:pointer;font-family:inherit">✕</button>
+      </div>
+    </div>`;
+  }
+  return "";
+}
+
+function dismissInstall(){S.installDismissed=true;render();}
+function dismissGuide(){S.installGuideDismissed=true;render();}
+
+function render(){
+  const cm=curMois();
+  const td=totalDep(cm),te=totalEp(cm);
+  const tdX=totalDep(cm,"execute"),teX=totalEp(cm,"execute");
+  const solD=soldeDisp(cm);
+  document.getElementById("root").innerHTML=`
+    ${buildInstallBar()}
+    <div class="hdr">
+      <div class="hdr-top">
+        <button class="ico-btn" onclick="openModal('settings')" title="${L('parametres')}">⚙️</button>
+        <div class="hdr-title"><h1>💰 ${L("appName")}</h1><p>${L("appSub")}</p></div>
+        <div class="hdr-opts">
+          <button class="ico-btn" onclick="openModal('theme')">🎨</button>
+          <button class="ico-btn" onclick="openModal('lang')">🌐</button>
+        </div>
+      </div>
+      <div class="month-nav">
+        <button class="mnav-btn" onclick="moisPrev()">◀</button>
+        <span class="month-label">${moisName(S.mois)} ${S.annee}</span>
+        <button class="mnav-btn" onclick="moisNext()">▶</button>
+      </div>
+      <div class="hdr-stats">
+        <div class="sb"><div class="sv o">${cm.revenu>0?fmt(cm.revenu):"—"}</div><div class="sl">${L("revenu")}</div></div>
+        <div class="sb"><div class="sv r">${fmt(tdX)}<span style="font-size:9px;opacity:.7">/${fmt(td)}</span></div><div class="sl">${L("depenses")}</div></div>
+        <div class="sb"><div class="sv v">${fmt(teX)}<span style="font-size:9px;opacity:.7">/${fmt(te)}</span></div><div class="sl">${L("epargne")}</div></div>
+        <div class="sb"><div class="sv ${solD>=0?"g":"r"}">${fmt(solD)}</div><div class="sl">${L("reste")}</div></div>
+      </div>
+    </div>
+    <div class="page">${buildPage()}</div>
+    ${S.etape!=="quitter"?buildNav():""}
+    ${S.modal?buildModal():""}
+  `;
+}
+
+function buildPage(){
+  const e=S.etape;
+  if(e==="accueil") return pageAccueil();
+  if(e==="depense") return pageDepense();
+  if(e==="epargne") return pageEpargne();
+  if(e==="tableau") return pageTableau();
+  if(e==="rapports")return pageRapports();
+  if(e==="comparer")return pageComparer();
+  if(e==="quitter") return pageQuitter();
+  return pageAccueil();
+}
+
+// ================================================================
+//  PAGE ACCUEIL
+// ================================================================
+function pageAccueil(){
+  const cm=curMois();
+  const td=totalDep(cm),tdP=totalDep(cm,"prevu"),tdX=totalDep(cm,"execute");
+  const te=totalEp(cm),teX=totalEp(cm,"execute");
+  const solD=soldeDisp(cm),rev=cm.revenu;
+  const pX=parseFloat(pct(tdX,rev)),fc=pX>=90?"critical":pX>=70?"danger":"s-f";
+  const lastDeps=sortDeps(cm.depenses).slice(0,3);
+  return `
+    <!-- REVENU -->
+    <div class="card" style="border:2px solid var(--A);background:linear-gradient(135deg,var(--BG),rgba(201,168,76,.1))">
+      <div class="ct a">${L("revenu")} — ${moisName(S.mois)} ${S.annee}</div>
+      <span class="lbl">${L("source")}</span>
+      <input id="rl" placeholder="Salaire, vente..." value="${esc(cm.revenuLabel)}" style="border-color:var(--A)"/>
+      <div style="display:flex;gap:7px;align-items:center">
+        <span style="font-weight:bold;color:var(--A);font-size:12px">GNF</span>
+        <input id="ri" type="number" inputmode="numeric" placeholder="0" value="${rev||""}" style="font-size:17px;font-weight:bold;flex:1;margin-bottom:0"/>
+        <button class="btn a sm" style="width:auto;padding:10px 12px;margin:0" onclick="sauverRevenu()">✅</button>
+      </div>
+      ${rev>0?`
+      <div style="margin-top:10px">
+        <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--GR);margin-bottom:3px">
+          <span>Payé: ${fmt(tdX)} GNF (${pct(tdX,rev)}%)</span>
+          <span>${L("soldeDisp")}: ${fmt(solD)} GNF</span>
+        </div>
+        <div class="pb"><div class="pf ${fc}" style="width:${Math.min(pX,100)}%"></div></div>
+      </div>`:""}
+    </div>
+
+    <!-- MINI RÉSUMÉ DÉPENSES -->
+    <div class="sg">
+      <div class="sb2 p">
+        <div class="sv2" style="color:var(--P)">${fmt(tdX)}</div>
+        <div class="sl2">${L("exec")} GNF</div>
+        <div style="font-size:9px;color:var(--GR);margin-top:2px">/ ${fmt(td)} prévu</div>
+      </div>
+      <div class="sb2 v">
+        <div class="sv2" style="color:var(--V)">${fmt(teX)}</div>
+        <div class="sl2">${L("epargne")} ${L("exec")}</div>
+        <div style="font-size:9px;color:var(--GR);margin-top:2px">/ ${fmt(te)} prévu</div>
+      </div>
+      <div class="sb2 b">
+        <div class="sv2" style="color:var(--B)">${fmt(totalDep(cm,"tous","famille"))}</div>
+        <div class="sl2">${L("depFamille")}</div>
+      </div>
+      <div class="sb2 a">
+        <div class="sv2" style="color:#b8860b">${fmt(totalDep(cm,"tous","personnel"))}</div>
+        <div class="sl2">${L("depPers")}</div>
+      </div>
+    </div>
+
+    <!-- DÉPENSES RÉCENTES -->
+    ${lastDeps.length>0?`
+    <div class="card">
+      <div class="ct">${L("depensePage")} <span style="font-size:10px;font-weight:normal;color:var(--GR)">${cm.depenses.length} total</span></div>
+      ${lastDeps.map(d=>depItem(d,rev)).join("")}
+    </div>`:`<div class="empty"><div class="ei">🛒</div><p>${L("noData")}</p></div>`}
+
+    <!-- ÉPARGNES MINI -->
+    ${cm.epargnes.length>0?`
+    <div class="card" style="border:1px solid var(--V)20">
+      <div class="ct v">${L("epargne")} · ${cm.epargnes.length} catégorie${cm.epargnes.length>1?"s":""}</div>
+      ${cm.epargnes.slice(0,3).map(e=>{const c=getCat(e.categorie);return `
+        <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid ${e.statut==="execute"?"#d4edda":"#fff3cd"}20;align-items:center">
+          <span>${c.ico} ${esc(e.nom||L(c.nomKey))}</span>
+          <span>
+            <span class="badge ${e.statut==="execute"?"execute":"prevu"}">${L(e.statut)}</span>
+            <strong style="color:var(--V);margin-left:4px">${fmt(e.montant)}</strong>
+          </span>
+        </div>`}).join("")}
+    </div>`:""}
+
+    <button class="btn p" onclick="goEtape('depense')">➕ ${L("ajouter")} ${L("depensePage").toLowerCase()}</button>
+    <button class="btn v" onclick="goEtape('epargne')">🏦 ${L("epargnePage")}</button>
+    ${cm.depenses.length>0||cm.epargnes.length>0?`<button class="btn a" onclick="exporterExcel()">📥 ${L("exportExcel")}</button>`:""}
+    <div class="divider"></div>
+    <button class="btn dk" onclick="goEtape('quitter')">${L("sauverQuitter")}</button>
+  `;
+}
+
+// ================================================================
+//  PAGE DÉPENSES
+// ================================================================
+function pageDepense(){
+  const cm=curMois(),rev=cm.revenu,isEdit=S.editDepId!==null;
+  const fd=S.formDep;
+  // filtrage + tri
+  const deps=sortDeps(filterDeps(cm.depenses));
+  const tdP=totalDep(cm,"prevu"),tdX=totalDep(cm,"execute");
+  const tdFam=totalDep(cm,"tous","famille"),tdPers=totalDep(cm,"tous","personnel");
+  return `
+    <!-- FORM -->
+    <div class="card">
+      <div class="ct">${isEdit?"✏️ "+L("modifier"):"➕ "+L("ajouter")} ${L("depensePage").toLowerCase()}</div>
+      <span class="lbl">${L("nomDep")}</span>
+      <input id="dn" placeholder="Ex: Loyer, Nourriture..." value="${esc(fd.nom)}"/>
+      <span class="lbl">${L("montant")}</span>
+      <input id="dm" type="number" inputmode="numeric" placeholder="50000" value="${fd.montant||""}"/>
+      <span class="lbl">${L("type")}</span>
+      <div class="seg seg-2" style="margin-bottom:8px">
+        <button class="${fd.type==="famille"?"on b":""}" onclick="setFD('type','famille')">👨‍👩‍👧 ${L("famille")}</button>
+        <button class="${fd.type==="personnel"?"on a":""}" onclick="setFD('type','personnel')">👤 ${L("personnel")}</button>
+      </div>
+      <span class="lbl">${L("statut")}</span>
+      <div class="seg seg-2" style="margin-bottom:10px">
+        <button class="${fd.statut==="prevu"?"on":""}" onclick="setFD('statut','prevu')">📋 ${L("prevu")}</button>
+        <button class="${fd.statut==="execute"?"on s":""}" onclick="setFD('statut','execute')">✅ ${L("execute")}</button>
+      </div>
+      <button class="btn p" onclick="ajouterDep()">${isEdit?"💾 "+L("enregistrer"):"➕ "+L("ajouter")}</button>
+      ${isEdit?`<button class="btn gr" onclick="annulerEditDep()">${L("annuler")}</button>`:""}
+    </div>
+
+    <!-- MINI STATS -->
+    ${cm.depenses.length>0?`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px">
+      <div class="rpt-block" style="text-align:center;padding:10px">
+        <div style="font-size:13px;font-weight:bold;color:var(--GR)">📋 ${L("totalPrevu")}</div>
+        <div style="font-size:16px;font-weight:bold;color:var(--P);margin-top:4px">${fmt(tdP)} GNF</div>
+        <div style="font-size:10px;color:var(--GR)">${pct(tdP,rev)}%</div>
+      </div>
+      <div class="rpt-block" style="text-align:center;padding:10px">
+        <div style="font-size:13px;font-weight:bold;color:var(--S)">✅ ${L("totalExec")}</div>
+        <div style="font-size:16px;font-weight:bold;color:var(--S);margin-top:4px">${fmt(tdX)} GNF</div>
+        <div style="font-size:10px;color:var(--GR)">${pct(tdX,rev)}%</div>
+      </div>
+      <div class="rpt-block" style="text-align:center;padding:10px">
+        <div style="font-size:12px;font-weight:bold;color:var(--B)">👨‍👩‍👧 ${L("famille")}</div>
+        <div style="font-size:15px;font-weight:bold;color:var(--B);margin-top:3px">${fmt(tdFam)} GNF</div>
+      </div>
+      <div class="rpt-block" style="text-align:center;padding:10px">
+        <div style="font-size:12px;font-weight:bold;color:#b8860b">👤 ${L("personnel")}</div>
+        <div style="font-size:15px;font-weight:bold;color:#b8860b;margin-top:3px">${fmt(tdPers)} GNF</div>
+      </div>
+    </div>`:""}
+
+    <!-- FILTRES -->
+    <div class="fbar">
+      <span class="ftag ${S.depFiltre==="toutes"?"on":""}" onclick="setFilter('depFiltre','toutes')">${L("toutes")}</span>
+      <span class="ftag ${S.depFiltre==="prev"?"on":""}" onclick="setFilter('depFiltre','prev')">📋 ${L("prev")}</span>
+      <span class="ftag ${S.depFiltre==="exec"?"on s":""}" onclick="setFilter('depFiltre','exec')">✅ ${L("exec")}</span>
+      <span class="ftag ${S.depType==="famille"?"on b":""}" onclick="setFilter('depType','famille')">👨‍👩‍👧 ${L("famille")}</span>
+      <span class="ftag ${S.depType==="personnel"?"on a":""}" onclick="setFilter('depType','personnel')">👤 ${L("personnel")}</span>
+      ${S.depType!=="tous"?`<span class="ftag on" onclick="setFilter('depType','tous')">✕</span>`:""}
+    </div>
+
+    <!-- TRI -->
+    <div class="sort-bar">
+      <span class="sort-lbl">${L("trier")}</span>
+      ${["recents","anciens","plusGrand","plusPetit"].map(k=>`
+        <button class="sort-btn ${S.depSort===k?"on":""}" onclick="setSort('${k}')">${L(k)}</button>`).join("")}
+    </div>
+
+    <!-- LISTE -->
+    ${deps.length===0?`<div class="empty"><div class="ei">🛒</div><p>${L("noData")}</p></div>`:`
+    <div class="card" style="padding:10px">
+      <div class="ct">${L("depenses")} (${deps.length}/${cm.depenses.length})</div>
+      ${deps.map(d=>depItem(d,rev)).join("")}
+    </div>`}
+
+    <div class="divider"></div>
+    <button class="btn dk" onclick="goEtape('quitter')">${L("sauverQuitter")}</button>
+  `;
+}
+
+// ================================================================
+//  PAGE ÉPARGNE
+// ================================================================
+function pageEpargne(){
+  const cm=curMois(),rev=cm.revenu,isEdit=S.editEpId!==null;
+  const fe=S.formEp;
+  const eps=cm.epargnes.filter(e=>S.epFiltre==="toutes"||(S.epFiltre==="prev"&&e.statut==="prevu")||(S.epFiltre==="exec"&&e.statut==="execute"));
+  const teP=totalEp(cm,"prevu"),teX=totalEp(cm,"execute");
+  return `
+    <!-- FORM -->
+    <div class="card" style="border:2px solid var(--V)40">
+      <div class="ct v">${isEdit?"✏️ "+L("modifier"):"➕ "+L("ajouter")} ${L("epargnePage").toLowerCase()}</div>
+      <span class="lbl">${L("categorie")}</span>
+      <div class="cat-grid">
+        ${CAT_EP.map(c=>`
+          <div class="cat-opt ${fe.categorie===c.id?"on":""}" onclick="setCatEp('${c.id}')">
+            <span class="cat-ico">${c.ico}</span>${L(c.nomKey)}
+          </div>`).join("")}
+      </div>
+      <span class="lbl">${L("nomEp")}</span>
+      <input id="en" placeholder="Ex: Médecin enfants..." value="${esc(fe.nom)}"/>
+      <span class="lbl">${L("montant")}</span>
+      <input id="em" type="number" inputmode="numeric" placeholder="100000" value="${fe.montant||""}"/>
+      <span class="lbl">${L("statut")}</span>
+      <div class="seg seg-2" style="margin-bottom:10px">
+        <button class="${fe.statut==="prevu"?"on":""}" onclick="setFE('statut','prevu')">📋 ${L("prevu")}</button>
+        <button class="${fe.statut==="execute"?"on s":""}" onclick="setFE('statut','execute')">✅ ${L("execute")}</button>
+      </div>
+      <button class="btn v" onclick="ajouterEp()">${isEdit?"💾 "+L("enregistrer"):"➕ "+L("ajouter")}</button>
+      ${isEdit?`<button class="btn gr" onclick="annulerEditEp()">${L("annuler")}</button>`:""}
+    </div>
+
+    <!-- STATS -->
+    ${cm.epargnes.length>0?`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px">
+      <div class="rpt-block" style="text-align:center;padding:10px">
+        <div style="font-size:12px;font-weight:bold;color:var(--GR)">📋 ${L("totalPrevu")}</div>
+        <div style="font-size:16px;font-weight:bold;color:var(--V);margin-top:4px">${fmt(teP)} GNF</div>
+      </div>
+      <div class="rpt-block" style="text-align:center;padding:10px">
+        <div style="font-size:12px;font-weight:bold;color:var(--S)">✅ ${L("totalExec")}</div>
+        <div style="font-size:16px;font-weight:bold;color:var(--S);margin-top:4px">${fmt(teX)} GNF</div>
+      </div>
+    </div>`:""}
+
+    <!-- FILTRE ÉPARGNE -->
+    <div class="fbar">
+      <span class="ftag ${S.epFiltre==="toutes"?"on":""}" onclick="setFilter('epFiltre','toutes')">${L("toutes")}</span>
+      <span class="ftag ${S.epFiltre==="prev"?"on":""}" onclick="setFilter('epFiltre','prev')">📋 ${L("prev")}</span>
+      <span class="ftag ${S.epFiltre==="exec"?"on s":""}" onclick="setFilter('epFiltre','exec')">✅ ${L("exec")}</span>
+    </div>
+
+    <!-- LISTE -->
+    ${eps.length===0?`<div class="empty"><div class="ei">🏦</div><p>${L("noData")}</p></div>`:`
+    <div class="card" style="padding:10px">
+      <div class="ct v">${L("epargne")} (${eps.length})</div>
+      ${eps.map(e=>epItem(e,rev)).join("")}
+    </div>`}
+    <div class="divider"></div>
+    <button class="btn dk" onclick="goEtape('quitter')">${L("sauverQuitter")}</button>
+  `;
+}
+
+// ================================================================
+//  PAGE TABLEAU
+// ================================================================
+function pageTableau(){
+  const cm=curMois(),rev=cm.revenu;
+  const sdeps=sortDeps(cm.depenses);
+  let sc=rev;
+  const dRows=sdeps.map((d,i)=>{
+    if(d.statut==="execute")sc-=d.montant;
+    return `<tr>
+      <td>${i+1}</td>
+      <td><strong>${esc(d.nom)}</strong></td>
+      <td style="font-weight:bold;color:${d.statut==="execute"?"var(--S)":"var(--P)"};text-align:right">${fmt(d.montant)}</td>
+      <td><span class="badge ${d.statut==="execute"?"execute":"prevu"}">${L(d.statut)}</span></td>
+      <td><span class="badge ${d.type==="famille"?"b":"a"}">${L(d.type)}</span></td>
+      <td style="font-size:10px">${d.date}</td>
+      <td style="font-weight:bold;color:${sc>=0?"var(--S)":"var(--P)"}">${fmt(sc)}</td>
+    </tr>`;}).join("");
+
+  const eRows=cm.epargnes.map((e,i)=>{const c=getCat(e.categorie);return `<tr style="background:rgba(90,26,139,.04)">
+    <td>${i+1}</td>
+    <td><strong>${c.ico} ${esc(e.nom||L(c.nomKey))}</strong></td>
+    <td style="font-weight:bold;color:var(--V);text-align:right">${fmt(e.montant)}</td>
+    <td><span class="badge ${e.statut==="execute"?"execute":"prevu"}">${L(e.statut)}</span></td>
+    <td>—</td><td style="font-size:10px">${e.date}</td><td>—</td>
+  </tr>`;}).join("");
+
+  return `
+    <div class="card" style="padding:10px">
+      <div class="ct">${moisName(S.mois)} ${S.annee} — ${L("tableau")}</div>
+      ${cm.depenses.length>0?`
+      <p style="font-size:10px;font-weight:bold;color:var(--P);margin-bottom:5px">🛒 ${L("depenses").toUpperCase()}</p>
+      <div class="tw"><table>
+        <thead><tr><th>#</th><th>${L("nomDep")}</th><th>GNF</th><th>${L("statut")}</th><th>${L("type")}</th><th>Date</th><th>${L("soldeDisp")}</th></tr></thead>
+        <tbody>${dRows}</tbody>
+        <tfoot>
+          <tr style="background:rgba(139,26,26,.06)">
+            <td colspan="2"><strong>${L("totalPrevu")}</strong></td>
+            <td style="font-weight:bold;color:var(--P);text-align:right">${fmt(totalDep(cm,"prevu"))}</td>
+            <td colspan="4"></td>
+          </tr>
+          <tr style="background:rgba(26,107,60,.06)">
+            <td colspan="2"><strong>${L("totalExec")}</strong></td>
+            <td style="font-weight:bold;color:var(--S);text-align:right">${fmt(totalDep(cm,"execute"))}</td>
+            <td colspan="4"><strong>${L("soldeDisp")} : ${fmt(soldeDisp(cm))} GNF</strong></td>
+          </tr>
+        </tfoot>
+      </table></div>`:""}
+      ${cm.epargnes.length>0?`
+      <p style="font-size:10px;font-weight:bold;color:var(--V);margin:12px 0 5px">🏦 ${L("epargne").toUpperCase()}</p>
+      <div class="tw"><table>
+        <thead><tr><th class="v">#</th><th class="v">${L("categorie")}</th><th class="v">GNF</th><th class="v">${L("statut")}</th><th class="v">—</th><th class="v">Date</th><th class="v">—</th></tr></thead>
+        <tbody>${eRows}</tbody>
+        <tfoot>
+          <tr style="background:rgba(90,26,139,.06)">
+            <td colspan="2"><strong style="color:var(--V)">${L("totalExec")}</strong></td>
+            <td style="font-weight:bold;color:var(--V);text-align:right">${fmt(totalEp(cm,"execute"))}</td>
+            <td colspan="4"></td>
+          </tr>
+        </tfoot>
+      </table></div>`:""}
+      <div style="background:${soldeDisp(cm)>=0?"#f0fff4":"#fff0f0"};border-radius:9px;padding:9px;margin-top:10px;display:flex;justify-content:space-between">
+        <strong>${L("soldeFinal")}</strong>
+        <strong style="color:${soldeDisp(cm)>=0?"var(--S)":"var(--P)"};font-size:15px">${fmt(soldeDisp(cm))} GNF</strong>
+      </div>
+    </div>
+    <button class="btn a" onclick="exporterExcel()">📥 ${L("exportExcel")}</button>
+    <button class="btn danger sm" onclick="confirmerEffacer()">🗑️ ${L("confirmerEffacer")}</button>
+    <div class="divider"></div>
+    <button class="btn dk" onclick="goEtape('quitter')">${L("sauverQuitter")}</button>
+  `;
+}
+
+// ================================================================
+//  PAGE RAPPORTS
+// ================================================================
+function pageRapports(){
+  const cm=curMois(),rev=cm.revenu;
+  const tdP=totalDep(cm,"prevu"),tdX=totalDep(cm,"execute");
+  const tdfP=totalDep(cm,"prevu","famille"),tdfX=totalDep(cm,"execute","famille");
+  const tdpP=totalDep(cm,"prevu","personnel"),tdpX=totalDep(cm,"execute","personnel");
+  const teP=totalEp(cm,"prevu"),teX=totalEp(cm,"execute");
+  const solD=soldeDisp(cm),solN=soldeNet(cm);
+  const diff=tdP-tdX,diffEp=teP-teX;
+
+  // Catégories épargne
+  const catTotals={};
+  cm.epargnes.forEach(e=>{if(!catTotals[e.categorie])catTotals[e.categorie]={p:0,x:0};catTotals[e.categorie][e.statut==="execute"?"x":"p"]+=e.montant;});
+
+  return `
+    <!-- RÉSUMÉ GÉNÉRAL -->
+    <div class="rpt-block">
+      <div class="rpt-title" style="color:var(--P)">📊 ${L("rapport")} — ${moisName(S.mois)} ${S.annee}</div>
+      <div class="rpt-row"><span>💵 ${L("revenu")}</span><strong style="color:#b8860b">${fmt(rev)} GNF</strong></div>
+      <div class="rpt-row"><span>🛒 ${L("totalPrevu")} dép.</span><strong style="color:var(--P)">${fmt(tdP)} GNF</strong></div>
+      <div class="rpt-row"><span>✅ ${L("totalExec")} dép.</span><strong style="color:var(--S)">${fmt(tdX)} GNF</strong></div>
+      <div class="rpt-row"><span>📉 ${L("diff")} dép.</span><strong style="color:${diff>=0?"var(--P)":"var(--S)"}">${diff>=0?"+":""} ${fmt(diff)} GNF</strong></div>
+      <div class="rpt-row"><span>🏦 ${L("totalPrevu")} ép.</span><strong style="color:var(--V)">${fmt(teP)} GNF</strong></div>
+      <div class="rpt-row"><span>🏦 ${L("totalExec")} ép.</span><strong style="color:var(--S)">${fmt(teX)} GNF</strong></div>
+      <div class="rpt-row" style="background:${solD>=0?"#f0fff4":"#fff0f0"};border-radius:8px;padding:8px;margin-top:4px;border:none">
+        <strong>${L("soldeDisp")}</strong><strong style="color:${solD>=0?"var(--S)":"var(--P)"};font-size:15px">${fmt(solD)} GNF</strong>
+      </div>
+    </div>
+
+    <!-- DÉPENSES FAMILLE vs PERSONNEL -->
+    <div class="rpt-block">
+      <div class="rpt-title" style="color:var(--B)">👨‍👩‍👧 ${L("depFamille")} vs 👤 ${L("depPers")}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div style="border-radius:9px;padding:10px;background:#e8f0ff;border:1px solid #a0b8f0;text-align:center">
+          <div style="font-size:12px;font-weight:bold;color:var(--B)">👨‍👩‍👧 ${L("famille")}</div>
+          <div style="font-size:15px;font-weight:bold;color:var(--B);margin:4px 0">${fmt(totalDep(cm,"tous","famille"))} GNF</div>
+          <div style="font-size:10px;color:var(--GR)">Prévu: ${fmt(tdfP)} | Payé: ${fmt(tdfX)}</div>
+        </div>
+        <div style="border-radius:9px;padding:10px;background:#fffbe8;border:1px solid #f0d080;text-align:center">
+          <div style="font-size:12px;font-weight:bold;color:#b8860b">👤 ${L("personnel")}</div>
+          <div style="font-size:15px;font-weight:bold;color:#b8860b;margin:4px 0">${fmt(totalDep(cm,"tous","personnel"))} GNF</div>
+          <div style="font-size:10px;color:var(--GR)">Prévu: ${fmt(tdpP)} | Payé: ${fmt(tdpX)}</div>
+        </div>
+      </div>
+      ${rev>0?`
+      <div style="margin-top:10px">
+        <div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:2px"><span>👨‍👩‍👧 Famille ${pct(totalDep(cm,"tous","famille"),rev)}%</span><span>👤 Personnel ${pct(totalDep(cm,"tous","personnel"),rev)}%</span></div>
+        <div style="height:12px;border-radius:10px;overflow:hidden;display:flex">
+          <div style="width:${Math.min(parseFloat(pct(totalDep(cm,"tous","famille"),rev)),100)}%;background:linear-gradient(90deg,var(--B),#2980b9)"></div>
+          <div style="width:${Math.min(parseFloat(pct(totalDep(cm,"tous","personnel"),rev)),100)}%;background:linear-gradient(90deg,#b8860b,var(--A))"></div>
+        </div>
+      </div>`:""}
+    </div>
+
+    <!-- DÉPENSES NON PAYÉES -->
+    ${cm.depenses.filter(d=>d.statut==="prevu").length>0?`
+    <div class="rpt-block" style="border-color:#fff3cd">
+      <div class="rpt-title" style="color:#856404">📋 Dépenses non encore payées (${cm.depenses.filter(d=>d.statut==="prevu").length})</div>
+      ${cm.depenses.filter(d=>d.statut==="prevu").map(d=>`
+        <div class="rpt-row">
+          <div>
+            <strong>${esc(d.nom)}</strong>
+            <span class="badge ${d.type==="famille"?"b":"a"}" style="margin-left:5px">${L(d.type)}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <strong style="color:var(--P)">${fmt(d.montant)} GNF</strong>
+            <button class="pay-btn" onclick="payerDep('${d.id}')">${L("payer")}</button>
+          </div>
+        </div>`).join("")}
+      <div style="margin-top:8px;text-align:right">
+        <span style="font-size:11px;color:var(--GR)">Total non payé : <strong style="color:var(--P)">${fmt(tdP)} GNF</strong></span>
+      </div>
+    </div>`:""}
+
+    <!-- ÉPARGNES PAR CATÉGORIE -->
+    ${Object.keys(catTotals).length>0?`
+    <div class="rpt-block">
+      <div class="rpt-title" style="color:var(--V)">🏦 Épargnes par catégorie</div>
+      ${Object.entries(catTotals).map(([catId,tot])=>{const c=getCat(catId);return `
+        <div class="rpt-row">
+          <span>${c.ico} ${L(c.nomKey)}</span>
+          <div style="text-align:right">
+            <div style="font-size:10px;color:var(--GR)">Prévu: ${fmt(tot.p)} | Payé: ${fmt(tot.x)}</div>
+            <strong style="color:var(--V)">${fmt(tot.p+tot.x)} GNF</strong>
+          </div>
+        </div>`}).join("")}
+    </div>`:""}
+
+    <!-- ÉPARGNES NON PAYÉES -->
+    ${cm.epargnes.filter(e=>e.statut==="prevu").length>0?`
+    <div class="rpt-block" style="border-color:#ede0ff">
+      <div class="rpt-title" style="color:var(--V)">🏦 Épargnes non encore versées</div>
+      ${cm.epargnes.filter(e=>e.statut==="prevu").map(e=>{const c=getCat(e.categorie);return `
+        <div class="rpt-row">
+          <span>${c.ico} ${esc(e.nom||L(c.nomKey))}</span>
+          <div style="display:flex;align-items:center;gap:6px">
+            <strong style="color:var(--V)">${fmt(e.montant)} GNF</strong>
+            <button class="pay-btn" onclick="payerEp('${e.id}')">${L("payer")}</button>
+          </div>
+        </div>`}).join("")}
+    </div>`:""}
+
+    <button class="btn a" onclick="exporterExcel()">📥 ${L("exportExcel")}</button>
+    <div class="divider"></div>
+    <button class="btn dk" onclick="goEtape('quitter')">${L("sauverQuitter")}</button>
+  `;
+}
+
+// ================================================================
+//  PAGE COMPARER
+// ================================================================
+function pageComparer(){
+  const keys=Object.keys(S.historique).sort();
+  if(keys.length<1) return `<div class="empty"><div class="ei">📊</div><p>${L("noData")}</p></div>`;
+  const moisDisp=keys.map(k=>{const[y,m]=k.split("-").map(Number);return{k,y,m:m-1,label:moisName(m-1)+" "+y,data:S.historique[k]};});
+  const maxDep=Math.max(...moisDisp.map(m=>totalDep(m.data)),1);
+  const maxEp=Math.max(...moisDisp.map(m=>totalEp(m.data)),1);
+  const totRev=moisDisp.reduce((s,m)=>s+m.data.revenu,0);
+  const totDep=moisDisp.reduce((s,m)=>s+totalDep(m.data),0);
+  const totEp=moisDisp.reduce((s,m)=>s+totalEp(m.data),0);
+
+  return `
+    <div class="card">
+      <div class="ct b">📊 ${L("comparer")} — ${moisDisp.length} mois</div>
+      <p style="font-size:10px;font-weight:bold;color:var(--P);margin-bottom:8px">🛒 ${L("depenses")} (prévu / payé)</p>
+      ${moisDisp.map(m=>{
+        const td=totalDep(m.data),tdX=totalDep(m.data,"execute");
+        const cur=S.annee===m.y&&S.mois===m.m;
+        return `<div style="margin-bottom:9px">
+          <div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:2px">
+            <span style="font-weight:${cur?"bold":"normal"}">${m.label}${cur?" ◀":""}</span>
+            <span><span style="color:var(--P)">${fmt(tdX)}</span>/<span style="color:var(--GR)">${fmt(td)}</span> GNF</span>
+          </div>
+          <div class="pb" style="height:11px;position:relative">
+            <div class="pf" style="width:${Math.min((td/maxDep)*100,100)}%;background:rgba(139,26,26,.2);height:100%;position:absolute"></div>
+            <div class="pf p-f" style="width:${Math.min((tdX/maxDep)*100,100)}%;height:100%;position:relative"></div>
+          </div>
+        </div>`;}).join("")}
+
+      <p style="font-size:10px;font-weight:bold;color:var(--V);margin:14px 0 8px">🏦 ${L("epargne")} (prévu / versé)</p>
+      ${moisDisp.map(m=>{
+        const te=totalEp(m.data),teX=totalEp(m.data,"execute");
+        return `<div style="margin-bottom:9px">
+          <div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:2px">
+            <span>${m.label}</span><span><span style="color:var(--V)">${fmt(teX)}</span>/<span style="color:var(--GR)">${fmt(te)}</span> GNF</span>
+          </div>
+          <div class="pb" style="height:11px;position:relative">
+            <div class="pf" style="width:${Math.min((te/Math.max(maxEp,1))*100,100)}%;background:rgba(90,26,139,.2);height:100%;position:absolute"></div>
+            <div class="pf v-f" style="width:${Math.min((teX/Math.max(maxEp,1))*100,100)}%;height:100%;position:relative"></div>
+          </div>
+        </div>`;}).join("")}
+    </div>
+
+    <!-- TABLEAU -->
+    <div class="card" style="padding:10px">
+      <div class="ct b">${L("tableau")}</div>
+      <div class="tw"><table>
+        <thead><tr><th>${L("mois")}</th><th>${L("revenu")}</th><th>${L("prev")}</th><th>${L("exec")}</th><th>${L("epargne")}</th><th>${L("reste")}</th></tr></thead>
+        <tbody>
+          ${moisDisp.map(m=>{
+            const td=totalDep(m.data),tdX=totalDep(m.data,"execute"),te=totalEp(m.data),cur=S.annee===m.y&&S.mois===m.m;
+            return `<tr style="${cur?"background:rgba(139,26,26,.05)":""}">
+              <td style="font-weight:${cur?"bold":"normal"};white-space:nowrap">${m.label}</td>
+              <td style="color:#b8860b;font-weight:bold">${fmt(m.data.revenu)}</td>
+              <td style="color:var(--GR)">${fmt(td)}</td>
+              <td style="color:var(--S);font-weight:bold">${fmt(tdX)}</td>
+              <td style="color:var(--V);font-weight:bold">${fmt(te)}</td>
+              <td style="color:${soldeDisp(m.data)>=0?"var(--S)":"var(--P)"};font-weight:bold">${fmt(soldeDisp(m.data))}</td>
+            </tr>`;}).join("")}
+        </tbody>
+        <tfoot>
+          <tr style="background:rgba(0,0,0,.04)">
+            <td><strong>${L("cumul")}</strong></td>
+            <td style="color:#b8860b;font-weight:bold">${fmt(totRev)}</td>
+            <td style="color:var(--GR)">${fmt(totDep)}</td>
+            <td style="color:var(--S);font-weight:bold">${fmt(moisDisp.reduce((s,m)=>s+totalDep(m.data,"execute"),0))}</td>
+            <td style="color:var(--V);font-weight:bold">${fmt(totEp)}</td>
+            <td style="color:var(--S);font-weight:bold">${fmt(moisDisp.reduce((s,m)=>s+soldeDisp(m.data),0))}</td>
+          </tr>
+        </tfoot>
+      </table></div>
+    </div>
+    <button class="btn a" onclick="exporterExcelComplet()">📥 ${L("exportExcel")} (${L("cumul")})</button>
+    <div class="divider"></div>
+    <button class="btn dk" onclick="goEtape('quitter')">${L("sauverQuitter")}</button>
+  `;
+}
+
+// ================================================================
+//  PAGE QUITTER
+// ================================================================
+function pageQuitter(){
+  const cm=curMois(),solD=soldeDisp(cm),solN=soldeNet(cm);
+  const totR=Object.values(S.historique).reduce((s,m)=>s+m.revenu,0);
+  const totX=Object.values(S.historique).reduce((s,m)=>s+totalDep(m,"execute"),0);
+  const totEpX=Object.values(S.historique).reduce((s,m)=>s+totalEp(m,"execute"),0);
+  return `
+    <div class="qs"><div class="qi">✅</div><h2>${L("bilan")}</h2>
+    <p>${moisName(S.mois)} ${S.annee} — toutes tes données sont enregistrées.</p></div>
+    <div class="card">
+      <div class="ct">${moisName(S.mois)} ${S.annee}</div>
+      <div class="br-row"><span>💵 ${L("revenu")}</span><strong style="color:#b8860b">${fmt(cm.revenu)} GNF</strong></div>
+      <div class="br-row"><span>📋 ${L("totalPrevu")} dép.</span><strong style="color:var(--GR)">${fmt(totalDep(cm,"prevu"))} GNF</strong></div>
+      <div class="br-row"><span>✅ ${L("totalExec")} dép.</span><strong style="color:var(--P)">${fmt(totalDep(cm,"execute"))} GNF</strong></div>
+      <div class="br-row"><span>🏦 ${L("epargne")} versée</span><strong style="color:var(--V)">${fmt(totalEp(cm,"execute"))} GNF</strong></div>
+      <div style="background:${solD>=0?"#f0fff4":"#fff0f0"};border-radius:9px;padding:10px;margin-top:8px;display:flex;justify-content:space-between">
+        <strong>${L("soldeDisp")}</strong>
+        <strong style="color:${solD>=0?"var(--S)":"var(--P)"};font-size:16px">${fmt(solD)} GNF</strong>
+      </div>
+    </div>
+    ${Object.keys(S.historique).length>1?`
+    <div class="card">
+      <div class="ct b">${L("cumul")} tous mois</div>
+      <div class="br-row"><span>${L("revenu")}</span><strong style="color:#b8860b">${fmt(totR)} GNF</strong></div>
+      <div class="br-row"><span>${L("depenses")} payées</span><strong style="color:var(--P)">${fmt(totX)} GNF</strong></div>
+      <div class="br-row"><span>${L("epargne")} versée</span><strong style="color:var(--V)">${fmt(totEpX)} GNF</strong></div>
+      <div class="br-row"><strong>${L("reste")} net</strong><strong style="color:var(--S)">${fmt(totR-totX-totEpX)} GNF</strong></div>
+    </div>`:""}
+    <button class="btn a" onclick="exporterEtQuitter()">📥 ${L("exportExcel")} & ${L("fermer")}</button>
+    <button class="btn s" onclick="goEtape('accueil')">↩️ ${L("retour")}</button>
+    <button class="btn dk" onclick="fermerApp()">${L("fermer")}</button>
+  `;
+}
+
+// ================================================================
+//  COMPOSANTS
+// ================================================================
+function depItem(d,rev){
+  const ex=d.statut==="execute";
+  return `<div class="item dep ${ex?"execute":""} ${d.type||""}">
+    <div class="ih">
+      <div class="in">${esc(d.nom)}</div>
+      <div class="im ${ex?"s":"r"}">${ex?"-":""} ${fmt(d.montant)} GNF</div>
+    </div>
+    <div class="imeta">
+      <span class="idt">🕐 ${d.date||""} ${d.heure||""}</span>
+      <span class="badge ${ex?"execute":"prevu"}">${L(d.statut||"prevu")}</span>
+      <span class="badge ${d.type==="famille"?"b":"a"}">${L(d.type||"famille")}</span>
+      ${rev>0?`<span class="badge r">${pct(d.montant,rev)}%</span>`:""}
+    </div>
+    <div class="iact">
+      ${!ex?`<button class="pay-btn" onclick="payerDep('${d.id}')">${L("payer")}</button>`:""}
+      <span class="bx" style="background:var(--B)" onclick="editerDep('${d.id}')">✏️</span>
+      <span class="bx" style="background:#c0392b" onclick="supprimerDep('${d.id}')">🗑️</span>
+    </div>
+  </div>`;
+}
+
+function epItem(e,rev){
+  const c=getCat(e.categorie),ex=e.statut==="execute";
+  return `<div class="item ep ${ex?"execute":""}">
+    <div class="ih">
+      <div class="in">${c.ico} ${esc(e.nom||L(c.nomKey))}</div>
+      <div class="im ${ex?"s":"v"}">${fmt(e.montant)} GNF</div>
+    </div>
+    <div class="imeta">
+      <span class="idt">🕐 ${e.date||""} ${e.heure||""}</span>
+      <span class="badge ${ex?"execute":"prevu"}">${L(e.statut||"prevu")}</span>
+      ${rev>0?`<span class="badge v">${pct(e.montant,rev)}%</span>`:""}
+    </div>
+    <div class="iact">
+      ${!ex?`<button class="pay-btn" onclick="payerEp('${e.id}')">${L("payer")}</button>`:""}
+      <span class="bx" style="background:var(--B)" onclick="editerEp('${e.id}')">✏️</span>
+      <span class="bx" style="background:#c0392b" onclick="supprimerEp('${e.id}')">🗑️</span>
+    </div>
+  </div>`;
+}
+
+function buildNav(){
+  const tabs=[
+    {id:"accueil",ico:"🏠",l:L("accueil")},
+    {id:"depense",ico:"🛒",l:L("depensePage")},
+    {id:"epargne",ico:"🏦",l:L("epargnePage")},
+    {id:"rapports",ico:"📊",l:L("rapports")},
+    {id:"comparer",ico:"📈",l:L("comparer")},
+  ];
+  return `<div class="navbar">${tabs.map(t=>`<button class="nb ${S.etape===t.id?"on":""}" onclick="goEtape('${t.id}')"><span class="ico">${t.ico}</span>${t.l}</button>`).join("")}</div>`;
+}
+
+// ================================================================
+//  MODAL (thème / langue / paramètres)
+// ================================================================
+function openModal(type){S.modal=type;render();}
+function closeModal(){S.modal=null;render();}
+
+function buildModal(){
+  let content="";
+  if(S.modal==="theme"){
+    content=`<div class="modal-title">🎨 ${L("theme")}</div>
+      <div class="theme-grid">
+        ${THEMES.map((cl,i)=>`
+          <div class="th-opt ${S.theme===i?"sel":""}" onclick="setTheme(${i})">
+            <div class="th-dot" style="background:${THEME_COLORS[i]}"></div>
+            ${L(THEME_NAMES[i])}
+          </div>`).join("")}
+      </div>`;
+  } else if(S.modal==="lang"){
+    content=`<div class="modal-title">🌐 ${L("langue")}</div>
+      <div class="lang-grid">
+        <div class="lang-btn ${S.lang==="fr"?"sel":""}" onclick="setLang('fr')">🇫🇷<br/>Français</div>
+        <div class="lang-btn ${S.lang==="en"?"sel":""}" onclick="setLang('en')">🇬🇧<br/>English</div>
+        <div class="lang-btn ${S.lang==="ar"?"sel":""}" onclick="setLang('ar')">🇸🇦<br/>العربية</div>
+      </div>`;
+  } else if(S.modal==="settings"){
+    const cm=curMois();
+    content=`<div class="modal-title">⚙️ ${L("parametres")}</div>
+      <button class="btn p sm" onclick="closeModal();openModal('theme')">🎨 ${L("theme")}</button>
+      <button class="btn b sm" onclick="closeModal();openModal('lang')">🌐 ${L("langue")}</button>
+      <div class="divider"></div>
+      <button class="btn a sm" onclick="closeModal();exporterExcel()">📥 ${L("exportExcel")} (${moisName(S.mois)})</button>
+      <button class="btn b sm" onclick="closeModal();exporterExcelComplet()">📥 ${L("exportExcel")} (${L("cumul")})</button>
+      <div class="divider"></div>
+      <button class="btn danger sm" onclick="closeModal();confirmerEffacer()">🗑️ ${L("confirmerEffacer")}</button>`;
+  }
+  return `<div class="overlay" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()" style="position:relative">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      ${content}
+      <button class="btn gr sm" onclick="closeModal()" style="margin-top:8px">✕ ${L("annuler")}</button>
+    </div>
+  </div>`;
+}
+
+function setTheme(i){S.theme=i;applyTheme();save();render();}
+function setLang(l){S.lang=l;applyLang();save();render();}
+
+// ================================================================
+//  ACTIONS DÉPENSES
+// ================================================================
+function setFD(k,v){S.formDep[k]=v;render();}
+function setFilter(k,v){S[k]=v;render();}
+function setSort(v){S.depSort=v;render();}
+
+function ajouterDep(){
+  const nom=(document.getElementById("dn")?.value||"").trim();
+  const m=parseFloat(document.getElementById("dm")?.value||0);
+  if(!nom){toast(L("invalidNom"));return;}
+  if(!m||m<=0){toast(L("invalidMontant"));return;}
+  const {date,heure}=nowDt();
+  const cm=curMois();
+  const obj={id:uid(),nom,montant:m,type:S.formDep.type,statut:S.formDep.statut,date,heure,ts:Date.now()};
+  if(S.editDepId!==null){
+    const idx=cm.depenses.findIndex(d=>d.id===S.editDepId);
+    if(idx!==-1)cm.depenses[idx]={...cm.depenses[idx],nom,montant:m,type:S.formDep.type,statut:S.formDep.statut};
+    S.editDepId=null;toast(L("modified"));
+  } else {
+    cm.depenses.push(obj);toast(L("added"));
+  }
+  S.formDep={nom:"",montant:"",type:"famille",statut:"prevu"};save();render();
+}
+function editerDep(id){
+  const cm=curMois(),d=cm.depenses.find(x=>x.id===id);
+  if(!d)return;
+  S.editDepId=id;S.formDep={nom:d.nom,montant:d.montant,type:d.type||"famille",statut:d.statut||"prevu"};
+  S.etape="depense";render();window.scrollTo(0,0);
+}
+function supprimerDep(id){
+  if(!confirm(L("confirmerSup")))return;
+  const cm=curMois();cm.depenses=cm.depenses.filter(d=>d.id!==id);
+  toast(L("deleted"));save();render();
+}
+function annulerEditDep(){S.editDepId=null;S.formDep={nom:"",montant:"",type:"famille",statut:"prevu"};render();}
+function payerDep(id){
+  if(!confirm(L("confirmerPayer")))return;
+  const cm=curMois(),d=cm.depenses.find(x=>x.id===id);
+  if(d){d.statut="execute";const dt=nowDt();d.date=dt.date;d.heure=dt.heure;}
+  toast(L("paid"));save();render();
+}
+
+// ================================================================
+//  ACTIONS ÉPARGNES
+// ================================================================
+function setCatEp(id){S.formEp.categorie=id;render();}
+function setFE(k,v){S.formEp[k]=v;render();}
+
+function ajouterEp(){
+  const nom=(document.getElementById("en")?.value||"").trim();
+  const m=parseFloat(document.getElementById("em")?.value||0);
+  if(!m||m<=0){toast(L("invalidMontant"));return;}
+  const {date,heure}=nowDt();
+  const cm=curMois();
+  const obj={id:uid(),categorie:S.formEp.categorie,nom,montant:m,statut:S.formEp.statut,date,heure,ts:Date.now()};
+  if(S.editEpId!==null){
+    const idx=cm.epargnes.findIndex(e=>e.id===S.editEpId);
+    if(idx!==-1)cm.epargnes[idx]={...cm.epargnes[idx],categorie:S.formEp.categorie,nom,montant:m,statut:S.formEp.statut};
+    S.editEpId=null;toast(L("modified"));
+  } else {
+    cm.epargnes.push(obj);toast(L("added"));
+  }
+  S.formEp={categorie:"urgence",nom:"",montant:"",statut:"prevu"};save();render();
+}
+function editerEp(id){
+  const cm=curMois(),e=cm.epargnes.find(x=>x.id===id);
+  if(!e)return;
+  S.editEpId=id;S.formEp={categorie:e.categorie,nom:e.nom,montant:e.montant,statut:e.statut||"prevu"};
+  S.etape="epargne";render();window.scrollTo(0,0);
+}
+function supprimerEp(id){
+  if(!confirm(L("confirmerSup")))return;
+  const cm=curMois();cm.epargnes=cm.epargnes.filter(e=>e.id!==id);
+  toast(L("deleted"));save();render();
+}
+function annulerEditEp(){S.editEpId=null;S.formEp={categorie:"urgence",nom:"",montant:"",statut:"prevu"};render();}
+function payerEp(id){
+  if(!confirm(L("confirmerPayer")))return;
+  const cm=curMois(),e=cm.epargnes.find(x=>x.id===id);
+  if(e){e.statut="execute";const dt=nowDt();e.date=dt.date;e.heure=dt.heure;}
+  toast(L("paid"));save();render();
+}
+
+// ================================================================
+//  ACTIONS GÉNÉRALES
+// ================================================================
+function sauverRevenu(){
+  const v=parseFloat(document.getElementById("ri")?.value||0);
+  const l=(document.getElementById("rl")?.value||"").trim();
+  if(!v||v<=0){toast(L("invalidRevenu"));return;}
+  const cm=curMois();cm.revenu=v;cm.revenuLabel=l;save();toast(L("saved"));render();
+}
+function moisPrev(){if(S.mois===0){S.mois=11;S.annee--;}else S.mois--;render();}
+function moisNext(){if(S.mois===11){S.mois=0;S.annee++;}else S.mois++;render();}
+function goEtape(e){S.etape=e;S.modal=null;render();window.scrollTo(0,0);}
+function confirmerEffacer(){
+  if(!confirm(L("confirmerEffacer")))return;
+  const k=moisKey(S.annee,S.mois);S.historique[k]=moisVide();save();toast(L("deleted"));render();
+}
+function fermerApp(){save();toast(L("saved"));setTimeout(()=>{try{window.close();}catch(e){}},1200);}
+function exporterEtQuitter(){exporterExcel();setTimeout(fermerApp,800);}
+
+// ================================================================
+//  EXPORT EXCEL
+// ================================================================
+function exporterExcel(){
+  const cm=curMois(),rev=cm.revenu,ml=moisName(S.mois)+" "+S.annee;
+  if(!cm.depenses.length&&!cm.epargnes.length){toast("⚠️ "+L("noData"));return;}
+  const wb=XLSX.utils.book_new();
+  const tdP=totalDep(cm,"prevu"),tdX=totalDep(cm,"execute"),teP=totalEp(cm,"prevu"),teX=totalEp(cm,"execute");
+
+  // Feuille Dépenses
+  const r1=[["FAMILLE BARRY — DÉPENSES — "+ml],[],
+    ["Revenu:",rev,"GNF","Source:",cm.revenuLabel||"—"],
+    ["Export:",new Date().toLocaleDateString("fr-FR")],
+    [],["#","Nom","Montant GNF","Type","Statut","Date","Heure","Solde dispo"],
+  ];
+  let sc=rev;
+  sortDeps(cm.depenses).forEach((d,i)=>{if(d.statut==="execute")sc-=d.montant;r1.push([i+1,d.nom,d.montant,L(d.type||"famille"),L(d.statut||"prevu"),d.date,d.heure,sc]);});
+  r1.push([],["","TOTAL PRÉVU",tdP],["","TOTAL EXÉCUTÉ",tdX],["","ÉCART",tdP-tdX]);
+  const ws1=XLSX.utils.aoa_to_sheet(r1);
+  ws1["!cols"]=[{wch:4},{wch:26},{wch:14},{wch:12},{wch:12},{wch:12},{wch:10},{wch:16}];
+  XLSX.utils.book_append_sheet(wb,ws1,"Dépenses");
+
+  // Feuille Épargnes
+  const r2=[["FAMILLE BARRY — ÉPARGNES — "+ml],[],
+    ["#","Catégorie","Désignation","Montant GNF","Statut","Date"],
+  ];
+  cm.epargnes.forEach((e,i)=>{const c=getCat(e.categorie);r2.push([i+1,c.ico+" "+L(c.nomKey),e.nom||"—",e.montant,L(e.statut||"prevu"),e.date]);});
+  r2.push([],["","TOTAL PRÉVU","",teP],["","TOTAL EXÉCUTÉ","",teX]);
+  const ws2=XLSX.utils.aoa_to_sheet(r2);
+  ws2["!cols"]=[{wch:4},{wch:22},{wch:22},{wch:14},{wch:12},{wch:12}];
+  XLSX.utils.book_append_sheet(wb,ws2,"Épargnes");
+
+  // Feuille Rapport
+  const r3=[["RAPPORT — FAMILLE BARRY — "+ml],[],
+    ["Revenu",rev],["Dép. prévues",tdP],["Dép. exécutées",tdX],
+    ["Épargne prévue",teP],["Épargne versée",teX],["Solde disponible",soldeDisp(cm)],
+    [],["Dép. Famille",totalDep(cm,"tous","famille")],["Dép. Personnelles",totalDep(cm,"tous","personnel")],
+  ];
+  const ws3=XLSX.utils.aoa_to_sheet(r3);ws3["!cols"]=[{wch:24},{wch:16}];
+  XLSX.utils.book_append_sheet(wb,ws3,"Rapport");
+
+  const dt=new Date().toLocaleDateString("fr-FR").replace(/\//g,"-");
+  XLSX.writeFile(wb,`Barry_${moisName(S.mois)}_${S.annee}_${dt}.xlsx`);
+  toast("📥 Excel téléchargé !");
+}
+
+function exporterExcelComplet(){
+  const keys=Object.keys(S.historique).sort();
+  if(!keys.length){toast("⚠️ "+L("noData"));return;}
+  const wb=XLSX.utils.book_new();
+  const rs=[["FAMILLE BARRY — SYNTHÈSE"],[],
+    ["Mois","Revenu","Dép.Prévu","Dép.Payé","Ép.Prévu","Ép.Versé","Famille","Personnel","Solde dispo"],
+  ];
+  keys.forEach(k=>{
+    const[y,m]=k.split("-").map(Number);const md=S.historique[k];
+    rs.push([moisName(m-1)+" "+y,md.revenu,totalDep(md,"prevu"),totalDep(md,"execute"),totalEp(md,"prevu"),totalEp(md,"execute"),totalDep(md,"tous","famille"),totalDep(md,"tous","personnel"),soldeDisp(md)]);
+  });
+  const ws=XLSX.utils.aoa_to_sheet(rs);ws["!cols"]=Array(9).fill({wch:14});
+  XLSX.utils.book_append_sheet(wb,ws,"Synthèse");
+  const dt=new Date().toLocaleDateString("fr-FR").replace(/\//g,"-");
+  XLSX.writeFile(wb,`Barry_Complet_${dt}.xlsx`);
+  toast("📥 Fichier complet téléchargé !");
+}
+
+// ================================================================
+//  PWA
+// ================================================================
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();S.deferredPrompt=e;S.canInstall=true;render();});
+window.addEventListener("appinstalled",()=>{S.canInstall=false;S.deferredPrompt=null;S.pwaInstalled=true;toast("🎉 Application installée avec succès !");render();});
+function installApp(){if(!S.deferredPrompt)return;S.deferredPrompt.prompt();S.deferredPrompt.userChoice.then(r=>{S.deferredPrompt=null;});}
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+let tT;
+function toast(msg){document.querySelectorAll(".toast").forEach(x=>x.remove());const d=document.createElement("div");d.className="toast";d.textContent=msg;document.body.appendChild(d);clearTimeout(tT);tT=setTimeout(()=>d.remove(),2800);}
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
+load();render();
+</script>
+</body>
+</html>
